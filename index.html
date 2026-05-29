@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFP Project: Drying Rate Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #2e7d32; }
+        canvas { cursor: crosshair; }
+        .info { margin-top: 20px; padding: 15px; background: #e8f5e9; border-left: 5px solid #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Agro Product Technology: Drying Rate Optimization</h1>
+        <p><strong>Scenario:</strong> Monitoring the moisture content of cocoa beans in a Malaysian industrial oven. To prevent mold while maintaining quality, we must control the drying rate.</p>
+        
+        <div class="info">
+            <p><strong>Function f(x):</strong> $f(x) = 100e^{-0.25x}$ (Moisture % over time in hours)</p>
+            <p><strong>Derivative f'(x):</strong> $f'(x) = -25e^{-0.25x}$ (Rate of moisture loss per hour)</p>
+        </div>
+
+        <canvas id="dryingChart" width="400" height="200"></canvas>
+        <p><em>Click on any point on the curve to see the real-time drying rate (derivative).</em></p>
+        <h3 id="display">Click the graph to calculate!</h3>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('dryingChart').getContext('2d');
+        const xValues = Array.from({length: 13}, (_, i) => i);
+        const yValues = xValues.map(x => 100 * Math.exp(-0.25 * x));
+
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: xValues,
+                datasets: [{
+                    label: 'Moisture Content (%)',
+                    data: yValues,
+                    borderColor: '#2e7d32',
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: {
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const x = xValues[index];
+                        const rate = -25 * Math.exp(-0.25 * x);
+                        document.getElementById('display').innerHTML = 
+                            `At Hour ${x}: The drying rate is <strong>${rate.toFixed(2)} %/hour</strong>.<br>` +
+                            `<small>Explanation: At this moment, moisture is being removed at a velocity of ${Math.abs(rate.toFixed(2))} % per hour. Fast rates are efficient, but too fast might crack the bean shell.</small>`;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
